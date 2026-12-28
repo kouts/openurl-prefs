@@ -64,7 +64,7 @@ index e4c7f68ee17ccab74eb70b37eae9f2e795c47cfb..60c68f64cd6b174e4e9afbb2edcfbe91
  	@$(CC) $(LDFLAGS) -o $@.debug $(addprefix $(OBJDIR)/,$(OBJS)) $(LDLIBS) -Wl,--cref,-M,-Map=$@.map
  	@echo "  LD $@"
 diff --git a/raPrefs/OpenURL.c b/raPrefs/OpenURL.c
-index d8d7def6e192abbc6859047342637681775fb3bc..7efafb8ba96a91b7f790f538fa3dcfb099962732 100755
+index d8d7def6e192abbc6859047342637681775fb3bc..9fdbfd7d964ebc015ded901cc3203fb916f85f9a 100755
 --- a/raPrefs/OpenURL.c
 +++ b/raPrefs/OpenURL.c
 @@ -18,10 +18,14 @@
@@ -756,8 +756,8 @@ index d8d7def6e192abbc6859047342637681775fb3bc..7efafb8ba96a91b7f790f538fa3dcfb0
  #endif
          WINDOW_Layout,         VLayoutObject,
 +            LAYOUT_TopSpacing,    4,
-+            LAYOUT_LeftSpacing,   2,
-+            LAYOUT_RightSpacing,  2,
++            LAYOUT_LeftSpacing,   1,
++            LAYOUT_RightSpacing,  1,
  
              LAYOUT_AddChild,       OBJ(OBJ_CLICKTAB),
  
