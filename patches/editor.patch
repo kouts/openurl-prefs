@@ -1,5 +1,5 @@
 diff --git a/raPrefs/Makefile b/raPrefs/Makefile
-index e4c7f68..60c68f6 100755
+index e4c7f68ee17ccab74eb70b37eae9f2e795c47cfb..60c68f64cd6b174e4e9afbb2edcfbe91dd5c82a0 100755
 --- a/raPrefs/Makefile
 +++ b/raPrefs/Makefile
 @@ -203,13 +203,13 @@ ifeq ($(OS), os3)
@@ -64,7 +64,7 @@ index e4c7f68..60c68f6 100755
  	@$(CC) $(LDFLAGS) -o $@.debug $(addprefix $(OBJDIR)/,$(OBJS)) $(LDLIBS) -Wl,--cref,-M,-Map=$@.map
  	@echo "  LD $@"
 diff --git a/raPrefs/OpenURL.c b/raPrefs/OpenURL.c
-index d8d7def..685b42f 100755
+index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b21ee2762 100755
 --- a/raPrefs/OpenURL.c
 +++ b/raPrefs/OpenURL.c
 @@ -18,10 +18,14 @@
@@ -174,10 +174,12 @@ index d8d7def..685b42f 100755
  //struct Hook idcmphook;
  
  struct Window *window;
-@@ -128,14 +147,21 @@ struct List list_Brow;
+@@ -127,15 +146,22 @@ struct Window *window;
+ struct List list_Brow;
  struct List list_Mail;
  struct List list_FTPs;
- struct ColumnInfo *LB_ColInfo;
+-struct ColumnInfo *LB_ColInfo;
++static struct ColumnInfo *handlerColumns[3];
 +static ULONG prefsFlags;
 +#ifndef __amigaos4__
 +static struct List pageTabs;
@@ -412,7 +414,7 @@ index d8d7def..685b42f 100755
      }
  
  /*
-@@ -359,11 +411,11 @@ Object *make_window(void)
+@@ -359,23 +411,24 @@ Object *make_window(void)
  
  //            LAYOUT_AddChild,    VLayoutObject,
  //                LAYOUT_SpaceOuter,  TRUE,
@@ -426,16 +428,22 @@ index d8d7def..685b42f 100755
                      LISTBROWSER_AutoFit,        TRUE,
                      LISTBROWSER_HorizontalProp, TRUE,
                      LISTBROWSER_ShowSelected,   TRUE,
-@@ -375,7 +427,7 @@ Object *make_window(void)
+                     LISTBROWSER_Labels,         &list_Brow,
+-                    LISTBROWSER_ColumnInfo,     LB_ColInfo,//&BrowsColInfo,
++                    LISTBROWSER_ColumnInfo,     handlerColumns[0],
+                     LISTBROWSER_ColumnTitles,   TRUE,
+                 End,  // ListBrowser
+ //            End,   // VLayout
  
              LAYOUT_AddChild,    VLayoutObject,
                  LAYOUT_SpaceOuter,  TRUE,
 -                SPACE,
 +                LAYOUT_TopSpacing, 0,
++                LAYOUT_InnerSpacing, 3,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Add),OBJ_ADD_BROW,getString(MSG_AppList_Add_Help)),
                  CHILD_WeightedHeight,   0,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Edit),OBJ_EDIT_BROW,getString(MSG_AppList_Edit_Help)),
-@@ -383,26 +435,20 @@ Object *make_window(void)
+@@ -383,26 +436,20 @@ Object *make_window(void)
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Clone),OBJ_CLONE_BROW,getString(MSG_AppList_Clone_Help)),
                  CHILD_WeightedHeight,   0,
  
@@ -475,7 +483,7 @@ index d8d7def..685b42f 100755
                  SPACE,
              End,   // VLayout
              CHILD_WeightedWidth,   0,
-@@ -416,11 +462,11 @@ Object *make_window(void)
+@@ -416,23 +463,24 @@ Object *make_window(void)
  
  //            LAYOUT_AddChild,    VLayoutObject,
  //                LAYOUT_SpaceOuter,  TRUE,
@@ -489,16 +497,22 @@ index d8d7def..685b42f 100755
                      LISTBROWSER_AutoFit,        TRUE,
                      LISTBROWSER_HorizontalProp, TRUE,
                      LISTBROWSER_ShowSelected,   TRUE,
-@@ -432,7 +478,7 @@ Object *make_window(void)
+                     LISTBROWSER_Labels,         &list_Mail,
+-                    LISTBROWSER_ColumnInfo,     LB_ColInfo,//&MailColInfo,
++                    LISTBROWSER_ColumnInfo,     handlerColumns[1],
+                     LISTBROWSER_ColumnTitles,   TRUE,
+                 End,  // ListBrowser
+ //            End,   // VLayout
  
              LAYOUT_AddChild,    VLayoutObject,
                  LAYOUT_SpaceOuter,  TRUE,
 -                SPACE,
 +                LAYOUT_TopSpacing, 0,
++                LAYOUT_InnerSpacing, 3,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Add),OBJ_ADD_MAIL,getString(MSG_AppList_Add_Help)),
                  CHILD_WeightedHeight,   0,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Edit),OBJ_EDIT_MAIL,getString(MSG_AppList_Edit_Help)),
-@@ -440,26 +486,20 @@ Object *make_window(void)
+@@ -440,26 +488,20 @@ Object *make_window(void)
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Clone),OBJ_CLONE_MAIL,getString(MSG_AppList_Clone_Help)),
                  CHILD_WeightedHeight,   0,
  
@@ -538,7 +552,7 @@ index d8d7def..685b42f 100755
                  SPACE,
              End,   // VLayout
              CHILD_WeightedWidth,   0,
-@@ -473,10 +513,10 @@ Object *make_window(void)
+@@ -473,22 +515,23 @@ Object *make_window(void)
  
  //            LAYOUT_AddChild,    VLayoutObject,
  //                LAYOUT_SpaceOuter,  TRUE,
@@ -551,16 +565,22 @@ index d8d7def..685b42f 100755
                      LISTBROWSER_AutoFit,        TRUE,
                      LISTBROWSER_HorizontalProp, TRUE,
                      LISTBROWSER_ShowSelected,   TRUE,
-@@ -488,7 +528,7 @@ Object *make_window(void)
+                     LISTBROWSER_Labels,         &list_FTPs,
+-                    LISTBROWSER_ColumnInfo,     LB_ColInfo,//&FTPsColInfo,
++                    LISTBROWSER_ColumnInfo,     handlerColumns[2],
+                     LISTBROWSER_ColumnTitles,   TRUE,
+                 End,  // ListBrowser
+ //            End,   // VLayout
  
              LAYOUT_AddChild,    VLayoutObject,
                  LAYOUT_SpaceOuter,  TRUE,
 -                SPACE,
 +                LAYOUT_TopSpacing, 0,
++                LAYOUT_InnerSpacing, 3,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Add),OBJ_ADD_FTP,getString(MSG_AppList_Add_Help)),
                  CHILD_WeightedHeight,   0,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Edit),OBJ_EDIT_FTP,getString(MSG_AppList_Edit_Help)),
-@@ -496,26 +536,20 @@ Object *make_window(void)
+@@ -496,26 +539,20 @@ Object *make_window(void)
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Clone),OBJ_CLONE_FTP,getString(MSG_AppList_Clone_Help)),
                  CHILD_WeightedHeight,   0,
  
@@ -600,7 +620,7 @@ index d8d7def..685b42f 100755
                  SPACE,
              End,   // VLayout
              CHILD_WeightedWidth,   0,
-@@ -535,7 +569,7 @@ Object *make_window(void)
+@@ -535,7 +572,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_Show),
@@ -609,7 +629,7 @@ index d8d7def..685b42f 100755
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_BRING) = CheckBoxObject,
-@@ -543,7 +577,7 @@ Object *make_window(void)
+@@ -543,7 +580,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_Bring),
@@ -618,7 +638,7 @@ index d8d7def..685b42f 100755
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_OPEN) = CheckBoxObject,
-@@ -551,7 +585,7 @@ Object *make_window(void)
+@@ -551,7 +588,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         FALSE,
                  GA_Text,             getString(MSG_Misc_Open),
@@ -627,7 +647,7 @@ index d8d7def..685b42f 100755
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_LAUNCH) = CheckBoxObject,
-@@ -559,7 +593,7 @@ Object *make_window(void)
+@@ -559,7 +596,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_Launch),
@@ -636,7 +656,7 @@ index d8d7def..685b42f 100755
              End,  // CheckBox
          End,  // VLayout
  
-@@ -572,7 +606,7 @@ Object *make_window(void)
+@@ -572,7 +609,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_Prepend),
@@ -645,7 +665,7 @@ index d8d7def..685b42f 100755
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_SEND_MAILTO) = CheckBoxObject,
-@@ -580,7 +614,7 @@ Object *make_window(void)
+@@ -580,7 +617,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_UseMailer),
@@ -654,7 +674,7 @@ index d8d7def..685b42f 100755
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_SEND_FTP) = CheckBoxObject,
-@@ -588,7 +622,7 @@ Object *make_window(void)
+@@ -588,7 +625,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         FALSE,
                  GA_Text,             getString(MSG_Misc_UseFTP),
@@ -663,7 +683,7 @@ index d8d7def..685b42f 100755
              End,  // CheckBox
  
          End,  // VLayout
-@@ -596,7 +630,11 @@ Object *make_window(void)
+@@ -596,7 +633,11 @@ Object *make_window(void)
  
  
      OBJ(OBJ_CLICKTAB) = ClickTabObject,
@@ -675,7 +695,7 @@ index d8d7def..685b42f 100755
          GA_ID,        OBJ_CLICKTAB,
          GA_RelVerify, TRUE,
          CLICKTAB_Current,   0,  // page to open with
-@@ -609,7 +647,7 @@ Object *make_window(void)
+@@ -609,7 +650,7 @@ Object *make_window(void)
      ClickTabEnd;
  
      return WindowObject,
@@ -684,7 +704,7 @@ index d8d7def..685b42f 100755
          WA_Title,              getString(MSG_Win_WinTitle),
          WA_DragBar,            TRUE,
          WA_CloseGadget,        TRUE,
-@@ -617,18 +655,20 @@ Object *make_window(void)
+@@ -617,18 +658,20 @@ Object *make_window(void)
          WA_DepthGadget,        TRUE,
          WA_Activate,           TRUE,
          WINDOW_IconifyGadget,  TRUE,
@@ -709,7 +729,15 @@ index d8d7def..685b42f 100755
  
              LAYOUT_AddChild,       OBJ(OBJ_CLICKTAB),
  
-@@ -644,18 +684,23 @@ Object *make_window(void)
+@@ -638,24 +681,31 @@ Object *make_window(void)
+             CHILD_WeightedHeight,   0,
+ 
+             LAYOUT_AddChild,        HLayoutObject,
++                LAYOUT_TopSpacing,    3,
++                LAYOUT_BottomSpacing, 3,
+                 LAYOUT_AddChild,    SpaceObject,
+                     SPACE_MinWidth,    2,
+                 End,  // Space
                  CHILD_WeightedWidth,   0,
  
                  LAYOUT_AddChild,        HLayoutObject,
@@ -738,7 +766,7 @@ index d8d7def..685b42f 100755
                  End,   // HLayout
                  CHILD_WeightedHeight,   0,
  
-@@ -673,89 +718,55 @@ Object *make_window(void)
+@@ -673,89 +723,55 @@ Object *make_window(void)
  }
  
  
@@ -856,7 +884,7 @@ index d8d7def..685b42f 100755
  	initStrings();
  
  	localizeStrings(PageLabels);
-@@ -763,7 +774,7 @@ int main(void)
+@@ -763,7 +779,7 @@ int main(void)
  	mimgsize = 24;
  	showhints = FALSE;
  	/* tooltypes - START */
@@ -865,7 +893,7 @@ index d8d7def..685b42f 100755
  	{
  		mimgsize = CFGInteger(icon, "MENUIMAGESIZE", 24);
  		if(mimgsize < 1) mimgsize = 24;
-@@ -772,21 +783,46 @@ int main(void)
+@@ -772,21 +788,46 @@ int main(void)
  	}
  	/* tooltypes - END */
  
@@ -917,7 +945,7 @@ index d8d7def..685b42f 100755
  			MSG_Mailer_PopAddress,
  			MSG_Mailer_Popsubject,
  			MSG_Mailer_PopBodyText,
-@@ -796,27 +832,40 @@ int main(void)
+@@ -796,67 +837,64 @@ int main(void)
  		};
  
  #ifdef MENUCLASS
@@ -939,6 +967,26 @@ index d8d7def..685b42f 100755
 -		IExec->NewList(&list_Brow);
 -		IExec->NewList(&list_Mail);
 -		IExec->NewList(&list_FTPs);
+-
+-		//Localize listbrowser's column titles
+-		LB_ColInfo = IListBrowser->AllocLBColumnInfo(3,
+-		                              LBCIA_Column, 0,
+-		                                   LBCIA_Title, getString(MSG_Edit_ListUse),
+-		                              LBCIA_Column, 1,
+-		                                   LBCIA_Title, getString(MSG_Edit_ListName),
+-		                                   LBCIA_DraggableSeparator, TRUE,
+-		                              LBCIA_Column, 2,
+-		                                   LBCIA_Title, getString(MSG_Edit_ListPath),
+-		                           TAG_DONE);
+-
+-		win = make_window();
+-
+-		edit_brow_win = make_edit_brow_win();
+-		edit_mail_win = make_edit_mail_win();
+-		edit_ftp_win = make_edit_ftp_win();
+-
+-#ifndef MENUCLASS
+-		MenuStrip = IGadTools->CreateMenusA(menu, NULL);
 +        initList(&list_Brow);
 +        initList(&list_Mail);
 +        initList(&list_FTPs);
@@ -962,33 +1010,8 @@ index d8d7def..685b42f 100755
 +                goto dispose;
 +            AddTail(&pageTabs, tab);
 +        }
-+#endif
+ #endif
  
- 		//Localize listbrowser's column titles
--		LB_ColInfo = IListBrowser->AllocLBColumnInfo(3,
-+		LB_ColInfo = AMIGA_CALL(IListBrowser, AllocLBColumnInfo)(3,
- 		                              LBCIA_Column, 0,
--		                                   LBCIA_Title, getString(MSG_Edit_ListUse),
-+		                                   LBCIA_Title, "",
- 		                              LBCIA_Column, 1,
- 		                                   LBCIA_Title, getString(MSG_Edit_ListName),
- 		                                   LBCIA_DraggableSeparator, TRUE,
-@@ -824,39 +873,24 @@ int main(void)
- 		                                   LBCIA_Title, getString(MSG_Edit_ListPath),
- 		                           TAG_DONE);
- 
--		win = make_window();
--
--		edit_brow_win = make_edit_brow_win();
--		edit_mail_win = make_edit_mail_win();
--		edit_ftp_win = make_edit_ftp_win();
-+        if (!LB_ColInfo)
-+            goto dispose;
- 
--#ifndef MENUCLASS
--		MenuStrip = IGadTools->CreateMenusA(menu, NULL);
--#endif
--
 -		loadPrefs(URL_GetPrefs_Mode_InUse);
 -
 -		// Set up inter-group label alignment
@@ -1002,6 +1025,19 @@ index d8d7def..685b42f 100755
 -                                   ICA_MAP,    lst2btn);
 -      iset(OBJ(OBJ_LBROWSER_BROW), ICA_TARGET, OBJ(OBJ_EDIT_BROW),
 -                                   ICA_MAP,    lst2btn);*/
++        /* AutoFit updates column widths in place, so each list owns its own. */
++        for (size_t page = 0; page < sizeof(handlerColumns) / sizeof(handlerColumns[0]); ++page)
++        {
++            handlerColumns[page] = AMIGA_CALL(IListBrowser, AllocLBColumnInfo)(3,
++                LBCIA_Column, 0, LBCIA_Title, "",
++                LBCIA_Column, 1, LBCIA_Title, getString(MSG_Edit_ListName),
++                    LBCIA_DraggableSeparator, TRUE,
++                LBCIA_Column, 2, LBCIA_Title, getString(MSG_Edit_ListPath),
++                TAG_DONE);
++            if (!handlerColumns[page])
++                goto dispose;
++        }
++
 +        win = make_window(icon);
 +        if (!win || !loadPrefs(URL_GetPrefs_Mode_InUse))
 +            goto dispose;
@@ -1024,7 +1060,7 @@ index d8d7def..685b42f 100755
  
  				if(siggot & SIGBREAKF_CTRL_C)
  				{
-@@ -867,71 +901,95 @@ int main(void)
+@@ -867,71 +905,96 @@ int main(void)
  				if (siggot & sigmask)
  				{
  					done = HandleInput_Main_Win();
@@ -1087,8 +1123,9 @@ index d8d7def..685b42f 100755
  #endif
  
 -		IListBrowser->FreeLBColumnInfo(LB_ColInfo);
-+        if (LB_ColInfo)
-+            AMIGA_CALL(IListBrowser, FreeLBColumnInfo)(LB_ColInfo);
++        for (size_t page = 0; page < sizeof(handlerColumns) / sizeof(handlerColumns[0]); ++page)
++            if (handlerColumns[page])
++                AMIGA_CALL(IListBrowser, FreeLBColumnInfo)(handlerColumns[page]);
  
 -		IListBrowser->FreeListBrowserList(&list_FTPs);
 -		IListBrowser->FreeListBrowserList(&list_Mail);
@@ -1153,7 +1190,7 @@ index d8d7def..685b42f 100755
  			//find out which button was clicked, to replace OBJ_STRING with the correct String gad
  			//gadset(GAD(), w, NULL, GA_Text,hidden_strings[active], TAG_END);
  		}
-@@ -940,6 +998,23 @@ IDOS->Printf("chooser picked = 0x%08lx '%s' (0x%08lx)\n",nod_sel,label,id_sel);
+@@ -940,6 +1003,23 @@ IDOS->Printf("chooser picked = 0x%08lx '%s' (0x%08lx)\n",nod_sel,label,id_sel);
  	return 0;
  }*/
  
@@ -1177,7 +1214,7 @@ index d8d7def..685b42f 100755
  ULONG loadPrefs(ULONG mode)
  {
      struct URL_Prefs       *p;
-@@ -955,36 +1030,45 @@ ULONG loadPrefs(ULONG mode)
+@@ -955,36 +1035,45 @@ ULONG loadPrefs(ULONG mode)
          default: return FALSE;
      }
  
@@ -1238,7 +1275,7 @@ index d8d7def..685b42f 100755
  
      /* Miscellaneous */
      gadset( GAD(OBJ_PREPEND),     window, GA_Selected, isFlagSet(p->up_Flags,UPF_PREPENDHTTP) );
-@@ -997,78 +1081,55 @@ ULONG loadPrefs(ULONG mode)
+@@ -997,78 +1086,55 @@ ULONG loadPrefs(ULONG mode)
      gadset(GAD(OBJ_LAUNCH),    window, GA_Selected, p->up_DefLaunch);
  
      /* free the preferences */
@@ -1337,7 +1374,7 @@ index d8d7def..685b42f 100755
  
  		return FALSE;
  	}
-@@ -1084,102 +1145,124 @@ BOOL open_libs(void)
+@@ -1084,102 +1150,124 @@ BOOL open_libs(void)
  	res &= myOpenLibrary("intuition.library",50L, "main",1, &IntuitionBase, (struct Interface **)&IIntuition);
  	res &= myOpenLibrary("utility.library",50L, "main",1, &UtilityBase, (struct Interface **)&IUtility);
  	res &= myOpenLibrary("icon.library",50L, "main",1, &IconBase, (struct Interface **)&IIcon);
@@ -1541,7 +1578,7 @@ index d8d7def..685b42f 100755
  }
 +#endif
 diff --git a/raPrefs/OpenURL.h b/raPrefs/OpenURL.h
-index 675c8c5..75e88ab 100755
+index 675c8c501b95625993d433326266dd6a9e62f913..75e88ab3e71b13b3b116013a6c2a99184a0ee719 100755
 --- a/raPrefs/OpenURL.h
 +++ b/raPrefs/OpenURL.h
 @@ -22,17 +22,13 @@
@@ -1564,7 +1601,7 @@ index 675c8c5..75e88ab 100755
  
  #endif // OPENURL_H
 diff --git a/raPrefs/browsers.c b/raPrefs/browsers.c
-index 1f61f83..8b8eccc 100644
+index 1f61f836ba0c174beba2e76c7f495b27d02ce3ac..8b8eccc479b8002500a932454dcd1136fa9adb9f 100644
 --- a/raPrefs/browsers.c
 +++ b/raPrefs/browsers.c
 @@ -18,6 +18,8 @@
@@ -1925,7 +1962,7 @@ index 1f61f83..8b8eccc 100644
                                                    LBNCA_Text, pBrowser->ubn_Name,
                                                LBNA_Column, 2,
 diff --git a/raPrefs/browsers.h b/raPrefs/browsers.h
-index 7c5ae69..6fd010d 100644
+index 7c5ae6967428f596eaa33f88835d23f36b0e79b5..6fd010d3906a2f61afacc772756b4bdb9a127e79 100644
 --- a/raPrefs/browsers.h
 +++ b/raPrefs/browsers.h
 @@ -29,9 +29,10 @@ struct URL_BrowserNode;
@@ -1942,7 +1979,7 @@ index 7c5ae69..6fd010d 100644
  
 diff --git a/raPrefs/controls.c b/raPrefs/controls.c
 new file mode 100644
-index 0000000..00f405f
+index 0000000000000000000000000000000000000000..00f405fae5b7522536b9647c94fe4dbc5582b07f
 --- /dev/null
 +++ b/raPrefs/controls.c
 @@ -0,0 +1,522 @@
@@ -2470,7 +2507,7 @@ index 0000000..00f405f
 +#endif
 diff --git a/raPrefs/controls.h b/raPrefs/controls.h
 new file mode 100644
-index 0000000..60127d4
+index 0000000000000000000000000000000000000000..60127d4c884c4d4c50b423c8487ab8b5b04e75d6
 --- /dev/null
 +++ b/raPrefs/controls.h
 @@ -0,0 +1,27 @@
@@ -2502,7 +2539,7 @@ index 0000000..60127d4
 +
 +#endif
 diff --git a/raPrefs/ftps.c b/raPrefs/ftps.c
-index fd81fd3..b472bea 100644
+index fd81fd3c1fb0681c396ef68705b24a303c7591db..b472beadff05c9696994cec551cacbcfb1295148 100644
 --- a/raPrefs/ftps.c
 +++ b/raPrefs/ftps.c
 @@ -18,6 +18,8 @@
@@ -2888,7 +2925,7 @@ index fd81fd3..b472bea 100644
                                                    LBNCA_Text, pFTP->ufn_Name,
                                                LBNA_Column, 2,
 diff --git a/raPrefs/ftps.h b/raPrefs/ftps.h
-index 29fffb2..29c7a0b 100644
+index 29fffb2ba1477acdca8f6a01a97dd36a1de0e5a7..29c7a0b471623b63bc77889a5174833c7442cca1 100644
 --- a/raPrefs/ftps.h
 +++ b/raPrefs/ftps.h
 @@ -29,9 +29,10 @@ struct URL_FTPNode;
@@ -2904,7 +2941,7 @@ index 29fffb2..29c7a0b 100644
  void updateFTPNode( void );
  
 diff --git a/raPrefs/gui_global.h b/raPrefs/gui_global.h
-index 195d26c..8507225 100644
+index 195d26c0bd2965e8b3d393c36f128d616402ba9e..850722559f32c53e52d22f92897a5008fd664511 100644
 --- a/raPrefs/gui_global.h
 +++ b/raPrefs/gui_global.h
 @@ -39,6 +39,7 @@ enum
@@ -2943,7 +2980,7 @@ index 195d26c..8507225 100644
      OBJ_UNICONIFY,
      OBJ_BRING,
 diff --git a/raPrefs/handlers.c b/raPrefs/handlers.c
-index 107a936..10518c2 100644
+index 107a93661aa5798fa80ebebd1b4b5be3df8409c7..7a1e69c54b34df19d784b210e38f76709a525149 100644
 --- a/raPrefs/handlers.c
 +++ b/raPrefs/handlers.c
 @@ -18,6 +18,8 @@
@@ -2991,7 +3028,7 @@ index 107a936..10518c2 100644
  
  extern Object *Objects[OBJ_NUM];
  extern Object *win;
-@@ -67,116 +76,330 @@ extern Object *edit_ftp_win;
+@@ -67,116 +76,364 @@ extern Object *edit_ftp_win;
  
  extern BOOL showhints;
  
@@ -3183,6 +3220,50 @@ index 107a936..10518c2 100644
 +    gadset(GAD(id - 1), editWindow, STRINGA_TextVal, name);
 +}
 +
++static ULONG handlerRowEvent(ULONG id)
++{
++    ULONG event = iget(OBJ(id), LISTBROWSER_RelEvent);
++
++#ifndef __amigaos4__
++    if (event & (LBRE_NORMAL | LBRE_DOUBLECLICK | LBRE_CHECKED | LBRE_UNCHECKED))
++    {
++        struct Node *row = selectedRow(id);
++
++        if (row)
++        {
++            ULONG checked = FALSE;
++            struct TagItem attrs[] = { { LBNA_Checked, FALSE }, { TAG_DONE, 0 } };
++            struct lbEditNode edit = { LBM_EDITNODE, NULL, row, attrs };
++
++            /* Reapply the current checkbox state to repaint just this row. */
++            GetListBrowserNodeAttrs(row, LBNA_Checked, &checked, TAG_DONE);
++            attrs[0].ti_Data = checked;
++            DoGadgetMethodA(GAD(id), window, NULL, (Msg)&edit);
++        }
++    }
++#endif
++    return event;
++}
++
++static void moveRow(struct List *rows, ULONG id, struct Node *row,
++                    struct Node *after, LONG position)
++{
++    ULONG top = iget(OBJ(id), LISTBROWSER_Top);
++
++    /* Clear the cached selection before its row index changes. */
++    iset(OBJ(id), LISTBROWSER_Selected, -1);
++    gadset(GAD(id), window, LISTBROWSER_Labels, ~0);
++    AMIGA_CALL(IExec, Remove)(row);
++    AMIGA_CALL(IExec, Insert)(rows, row, after);
++    gadset(GAD(id), window, LISTBROWSER_Labels, rows, LISTBROWSER_Top, top);
++    gadset(GAD(id), window, LISTBROWSER_SelectedNode, row,
++        LISTBROWSER_MakeVisible, position);
++#ifndef __amigaos4__
++    /* Repaint even when the moved row stays within the current viewport. */
++    RefreshGList(GAD(id), window, NULL, 1);
++#endif
++}
++
 +#ifndef __amigaos4__
 +static BOOL reorderDrop(struct List *rows, ULONG id)
 +{
@@ -3191,7 +3272,6 @@ index 107a936..10518c2 100644
 +    struct Node *target = NULL;
 +    struct Node *source = NULL;
 +    LONG index = 0;
-+    ULONG top;
 +
 +    if (!takeRowDrop(OBJ(id), &from, &to))
 +        return FALSE;
@@ -3204,16 +3284,7 @@ index 107a936..10518c2 100644
 +            target = node;
 +    }
 +    if (source && target)
-+    {
-+        top = iget(OBJ(id), LISTBROWSER_Top);
-+        gadset(GAD(id), window, LISTBROWSER_Labels, ~0);
-+        Remove(source);
-+        Insert(rows, source, from < to ? target : target->ln_Pred);
-+        gadset(GAD(id), window, LISTBROWSER_Labels, rows,
-+               LISTBROWSER_Selected, to, LISTBROWSER_Top, top);
-+        /* Repaint the visible rows after reattaching at the same top index. */
-+        RefreshGList(GAD(id), window, NULL, 1);
-+    }
++        moveRow(rows, id, source, from < to ? target : target->ln_Pred, to);
 +    return TRUE;
 +}
 +#endif
@@ -3274,7 +3345,7 @@ index 107a936..10518c2 100644
 +                        if (reorderDrop(&list_Brow, OBJ_LBROWSER_BROW))
 +                            break;
 +#endif
-+                        ULONG event = iget(OBJ(OBJ_LBROWSER_BROW), LISTBROWSER_RelEvent);
++                        ULONG event = handlerRowEvent(OBJ_LBROWSER_BROW);
 +                        struct URL_BrowserNode *entry = rowEntry(selectedRow(OBJ_LBROWSER_BROW));
  
 -                        switch(retval)
@@ -3307,12 +3378,12 @@ index 107a936..10518c2 100644
 +                    case OBJ_CLONE_BROW:
                      {
 -                        struct URL_BrowserNode *bn;
--
--                        bn = (struct URL_BrowserNode *)iget(OBJ(OBJ_LBROWSER_BROW), LISTBROWSER_SelectedNode);
--                        if(bn == NULL) break;
 +                        ULONG action = result & WMHI_GADGETMASK;
 +                        struct Node *row = selectedRow(OBJ_LBROWSER_BROW);
  
+-                        bn = (struct URL_BrowserNode *)iget(OBJ(OBJ_LBROWSER_BROW), LISTBROWSER_SelectedNode);
+-                        if(bn == NULL) break;
+-
 -                        updateBrowserWindow(bn);
 -                        edit_brow_window = RA_OpenWindow(edit_brow_win);
 -                        break;
@@ -3401,7 +3472,7 @@ index 107a936..10518c2 100644
                      case OBJ_UP_BROW:
                          moveUpEntry(&list_Brow, OBJ_LBROWSER_BROW);
                          break;
-@@ -189,87 +412,65 @@ BOOL HandleInput_Main_Win(void)
+@@ -189,87 +446,65 @@ BOOL HandleInput_Main_Win(void)
  
                      case OBJ_LBROWSER_MAIL:
                      {
@@ -3410,7 +3481,7 @@ index 107a936..10518c2 100644
 +                        if (reorderDrop(&list_Mail, OBJ_LBROWSER_MAIL))
 +                            break;
 +#endif
-+                        ULONG event = iget(OBJ(OBJ_LBROWSER_MAIL), LISTBROWSER_RelEvent);
++                        ULONG event = handlerRowEvent(OBJ_LBROWSER_MAIL);
 +                        struct URL_MailerNode *entry = rowEntry(selectedRow(OBJ_LBROWSER_MAIL));
  
 -                        switch(retval)
@@ -3443,12 +3514,12 @@ index 107a936..10518c2 100644
 +                    case OBJ_CLONE_MAIL:
                      {
 -                        struct URL_MailerNode *mn;
+-
+-                        mn = (struct URL_MailerNode *)iget(OBJ(OBJ_LBROWSER_MAIL), LISTBROWSER_SelectedNode);
+-                        if(mn == NULL) break;
 +                        ULONG action = result & WMHI_GADGETMASK;
 +                        struct Node *row = selectedRow(OBJ_LBROWSER_MAIL);
  
--                        mn = (struct URL_MailerNode *)iget(OBJ(OBJ_LBROWSER_MAIL), LISTBROWSER_SelectedNode);
--                        if(mn == NULL) break;
--
 -                        updateMailerWindow(mn);
 -                        edit_mail_window = RA_OpenWindow(edit_mail_win);
 -                        break;
@@ -3537,7 +3608,7 @@ index 107a936..10518c2 100644
                      case OBJ_UP_MAIL:
                          moveUpEntry(&list_Mail, OBJ_LBROWSER_MAIL);
                          break;
-@@ -282,87 +483,65 @@ BOOL HandleInput_Main_Win(void)
+@@ -282,87 +517,65 @@ BOOL HandleInput_Main_Win(void)
  
                      case OBJ_LBROWSER_FTP:
                      {
@@ -3546,7 +3617,7 @@ index 107a936..10518c2 100644
 +                        if (reorderDrop(&list_FTPs, OBJ_LBROWSER_FTP))
 +                            break;
 +#endif
-+                        ULONG event = iget(OBJ(OBJ_LBROWSER_FTP), LISTBROWSER_RelEvent);
++                        ULONG event = handlerRowEvent(OBJ_LBROWSER_FTP);
 +                        struct URL_FTPNode *entry = rowEntry(selectedRow(OBJ_LBROWSER_FTP));
  
 -                        switch(retval)
@@ -3579,12 +3650,12 @@ index 107a936..10518c2 100644
 +                    case OBJ_CLONE_FTP:
                      {
 -                        struct URL_FTPNode *fn;
--
--                        fn = (struct URL_FTPNode *)iget(OBJ(OBJ_LBROWSER_FTP), LISTBROWSER_SelectedNode);
--                        if(fn == NULL) break;
 +                        ULONG action = result & WMHI_GADGETMASK;
 +                        struct Node *row = selectedRow(OBJ_LBROWSER_FTP);
  
+-                        fn = (struct URL_FTPNode *)iget(OBJ(OBJ_LBROWSER_FTP), LISTBROWSER_SelectedNode);
+-                        if(fn == NULL) break;
+-
 -                        updateFTPWindow(fn);
 -                        edit_ftp_window = RA_OpenWindow(edit_ftp_win);
 -                        break;
@@ -3673,7 +3744,7 @@ index 107a936..10518c2 100644
                      case OBJ_UP_FTP:
                          moveUpEntry(&list_FTPs, OBJ_LBROWSER_FTP);
                          break;
-@@ -376,10 +555,8 @@ BOOL HandleInput_Main_Win(void)
+@@ -376,10 +589,8 @@ BOOL HandleInput_Main_Win(void)
                      case OBJ_USE:
                      case OBJ_SAVE:
                      case OBJ_APPLY:
@@ -3686,7 +3757,7 @@ index 107a936..10518c2 100644
                          break;
                      case OBJ_CANCEL:
                          done=TRUE;
-@@ -390,21 +567,7 @@ BOOL HandleInput_Main_Win(void)
+@@ -390,21 +601,7 @@ BOOL HandleInput_Main_Win(void)
                  if (RA_Iconify(win))
                  {
                      window = NULL;
@@ -3709,7 +3780,7 @@ index 107a936..10518c2 100644
                  }
                  break;
              case WMHI_UNICONIFY:
-@@ -419,19 +582,18 @@ BOOL HandleInput_Main_Win(void)
+@@ -419,19 +616,18 @@ BOOL HandleInput_Main_Win(void)
  /// HandleInput_Edit_Brow_Win
  void HandleInput_Edit_Brow_Win()
  {
@@ -3734,7 +3805,7 @@ index 107a936..10518c2 100644
                  ///done =/// HandleMenu(code);
                  break;*/
              case WMHI_GADGETUP:
-@@ -440,49 +602,27 @@ void HandleInput_Edit_Brow_Win()
+@@ -440,49 +636,27 @@ void HandleInput_Edit_Brow_Win()
                      case OBJ_BROW_USE:
                          gadset(GAD(OBJ_LBROWSER_BROW), window, LISTBROWSER_Labels, ~0);
                          updateBrowserNode();
@@ -3794,7 +3865,7 @@ index 107a936..10518c2 100644
                          break;
                  }
          }
-@@ -493,16 +633,15 @@ void HandleInput_Edit_Brow_Win()
+@@ -493,16 +667,15 @@ void HandleInput_Edit_Brow_Win()
  /// HandleInput_Edit_Mail_Win
  void HandleInput_Edit_Mail_Win()
  {
@@ -3815,7 +3886,7 @@ index 107a936..10518c2 100644
                  break;
              case WMHI_GADGETUP:
                  switch (result & WMHI_GADGETMASK)
-@@ -510,48 +649,24 @@ void HandleInput_Edit_Mail_Win()
+@@ -510,48 +683,24 @@ void HandleInput_Edit_Mail_Win()
                      case OBJ_MAIL_USE:
                          gadset(GAD(OBJ_LBROWSER_MAIL), window, LISTBROWSER_Labels, ~0);
                          updateMailerNode();
@@ -3873,7 +3944,7 @@ index 107a936..10518c2 100644
                          break;
                  }
          }
-@@ -562,16 +677,15 @@ void HandleInput_Edit_Mail_Win()
+@@ -562,16 +711,15 @@ void HandleInput_Edit_Mail_Win()
  /// HandleInput_Edit_FTP_Win
  void HandleInput_Edit_FTP_Win()
  {
@@ -3894,7 +3965,7 @@ index 107a936..10518c2 100644
                  break;
              case WMHI_GADGETUP:
                  switch (result & WMHI_GADGETMASK)
-@@ -579,50 +693,27 @@ void HandleInput_Edit_FTP_Win()
+@@ -579,50 +727,27 @@ void HandleInput_Edit_FTP_Win()
                      case OBJ_FTP_USE:
                          gadset(GAD(OBJ_LBROWSER_FTP), window, LISTBROWSER_Labels, ~0);
                          updateFTPNode();
@@ -3956,7 +4027,7 @@ index 107a936..10518c2 100644
                          break;
                  }
          }
-@@ -631,22 +722,23 @@ void HandleInput_Edit_FTP_Win()
+@@ -631,22 +756,23 @@ void HandleInput_Edit_FTP_Win()
  ///
  
  /// HandleMenu
@@ -3986,7 +4057,7 @@ index 107a936..10518c2 100644
  	{
  #endif
  
-@@ -655,11 +747,27 @@ ULONG HandleMenu(UNUSED uint16 selection)
+@@ -655,11 +781,27 @@ ULONG HandleMenu(UNUSED uint16 selection)
  			case MSG_Menu_About:
  			{
  				char buf[512];
@@ -3994,7 +4065,11 @@ index 107a936..10518c2 100644
 +#ifndef __amigaos4__
 +				char plain[256];
 +				size_t length = 0;
-+
+ 
+-				IUtility->SNPrintf( buf, sizeof(buf),
+-				                    "%s\n\nOpenURL " LIB_REV_STRING " [" SYSTEMSHORT "/" CPU "] (" LIB_DATE ")\n" LIB_COPYRIGHT
+-				                    ,getString(MSG_About_Descr) );
+-				RA_Request((Object *)window,getString(MSG_About_WinTitle),getString(MSG_About_OK),buf,NULL);
 +				/* The OS3 requester prints plain text. Skip MUI's style codes. */
 +				while (*description && length + 1 < sizeof(plain))
 +				{
@@ -4006,11 +4081,7 @@ index 107a936..10518c2 100644
 +				plain[length] = '\0';
 +				description = plain;
 +#endif
- 
--				IUtility->SNPrintf( buf, sizeof(buf),
--				                    "%s\n\nOpenURL " LIB_REV_STRING " [" SYSTEMSHORT "/" CPU "] (" LIB_DATE ")\n" LIB_COPYRIGHT
--				                    ,getString(MSG_About_Descr) );
--				RA_Request((Object *)window,getString(MSG_About_WinTitle),getString(MSG_About_OK),buf,NULL);
++
 +				snprintf(buf, sizeof(buf), "%s\n\nOpenURL " LIB_REV_STRING
 +				         " [" SYSTEMSHORT "/" CPU "] (" LIB_DATE ")\n" LIB_COPYRIGHT
 +				         "\nhttps://github.com/jens-maus/libopenurl", description);
@@ -4018,7 +4089,7 @@ index 107a936..10518c2 100644
  			}
  			break;
  			//case MSG_Menu_Hide:
-@@ -667,21 +775,7 @@ ULONG HandleMenu(UNUSED uint16 selection)
+@@ -667,21 +809,7 @@ ULONG HandleMenu(UNUSED uint16 selection)
  				if (RA_Iconify(win))
  				{
  					window = NULL;
@@ -4041,7 +4112,7 @@ index 107a936..10518c2 100644
  				}
  			break;
  			case MSG_Menu_Quit:
-@@ -689,8 +783,7 @@ ULONG HandleMenu(UNUSED uint16 selection)
+@@ -689,8 +817,7 @@ ULONG HandleMenu(UNUSED uint16 selection)
  			break;
  			case MSG_Menu_Save:
  			case MSG_Menu_Use:
@@ -4051,7 +4122,7 @@ index 107a936..10518c2 100644
  			break;
  			case MSG_Menu_LastSaved:
  			case MSG_Menu_Restore:
-@@ -699,10 +792,12 @@ ULONG HandleMenu(UNUSED uint16 selection)
+@@ -699,10 +826,12 @@ ULONG HandleMenu(UNUSED uint16 selection)
  			break;
  			case MSG_Menu_Showhints:
  				showhints = !showhints;
@@ -4068,7 +4139,7 @@ index 107a936..10518c2 100644
  			break;
  		}
  	}
-@@ -711,75 +806,63 @@ ULONG HandleMenu(UNUSED uint16 selection)
+@@ -711,77 +840,37 @@ ULONG HandleMenu(UNUSED uint16 selection)
  }
  ///
  
@@ -4089,69 +4160,62 @@ index 107a936..10518c2 100644
  }
  
 -void moveUpEntry(struct List *l, uint32 objID)
-+void moveUpEntry(struct List *l, ULONG objID)
++void moveUpEntry(struct List *rows, ULONG id)
  {
- 	struct Node *n, *pred;
+-	struct Node *n, *pred;
 -	int32 pos;
-+	LONG pos;
- 
- 	n = (struct Node *)iget(OBJ(objID), LISTBROWSER_SelectedNode);
+-
+-	n = (struct Node *)iget(OBJ(objID), LISTBROWSER_SelectedNode);
 -	pos = (int32)iget(OBJ(objID), LISTBROWSER_Selected); // starts at 0
-+	pos = (LONG)iget(OBJ(objID), LISTBROWSER_Selected); // starts at 0
- 
- 	if(l==NULL  ||  n==NULL  ||  pos==0) return;
- 
- 	gadset(GAD(objID), window, LISTBROWSER_Labels,~0);
- 
+-
+-	if(l==NULL  ||  n==NULL  ||  pos==0) return;
+-
+-	gadset(GAD(objID), window, LISTBROWSER_Labels,~0);
+-
 -	pred = IExec->GetPred(n);
-+	pred = n->ln_Pred;
- 
- 	// Move the PREDecessor/above entry below the selected/active entry
+-
+-	// Move the PREDecessor/above entry below the selected/active entry
 -	IExec->Remove(pred);
 -	if( IExec->GetSucc(n) ) IExec->Insert(l, pred, n);
 -	else IExec->AddTail(l, pred); // N is penultimate entry
-+	AMIGA_CALL(IExec, Remove)(pred);
-+	if( nextNode(n) ) AMIGA_CALL(IExec, Insert)(l, pred, n);
-+	else AMIGA_CALL(IExec, AddTail)(l, pred); // N is penultimate entry
- 
+-
 -	switch(objID)
 -	{
 -		case OBJ_LBROWSER_BROW: updateBrowserNode(); break;
 -		case OBJ_LBROWSER_MAIL: updateMailerNode(); break;
 -		case OBJ_LBROWSER_FTP : updateFTPNode(); break;
 -	}
++    struct Node *row = selectedRow(id);
++    LONG position = (LONG)iget(OBJ(id), LISTBROWSER_Selected);
  
- 	gadset(GAD(objID), window, LISTBROWSER_Labels,l, LISTBROWSER_AutoFit,TRUE,
- 	                           LISTBROWSER_Selected,pos-1);
+-	gadset(GAD(objID), window, LISTBROWSER_Labels,l, LISTBROWSER_AutoFit,TRUE,
+-	                           LISTBROWSER_Selected,pos-1);
++    if (row && row->ln_Pred->ln_Pred && position > 0)
++        moveRow(rows, id, row, row->ln_Pred->ln_Pred, position - 1);
  }
  
 -void moveDownEntry(struct List *l, uint32 objID)
-+void moveDownEntry(struct List *l, ULONG objID)
++void moveDownEntry(struct List *rows, ULONG id)
  {
- 	struct Node *n, *succ;
+-	struct Node *n, *succ;
 -	int32 pos, tot;
-+	LONG pos, tot;
- 
- 	n = (struct Node *)iget(OBJ(objID), LISTBROWSER_SelectedNode);
+-
+-	n = (struct Node *)iget(OBJ(objID), LISTBROWSER_SelectedNode);
 -	pos = (int32)iget(OBJ(objID), LISTBROWSER_Selected); // starts at 0
 -	tot = (int32)iget(OBJ(objID), LISTBROWSER_TotalNodes) - 1;
-+	pos = (LONG)iget(OBJ(objID), LISTBROWSER_Selected); // starts at 0
-+	tot = (LONG)iget(OBJ(objID), LISTBROWSER_TotalNodes) - 1;
- 
- 	if(l==NULL  ||  n==NULL  ||  pos==tot) return;
- 
- 	gadset(GAD(objID), window, LISTBROWSER_Labels,~0);
- 
+-
+-	if(l==NULL  ||  n==NULL  ||  pos==tot) return;
+-
+-	gadset(GAD(objID), window, LISTBROWSER_Labels,~0);
+-
 -	succ = IExec->GetSucc(n);
-+	succ = nextNode(n);
- 
- 	// Move the selected/active entry below the SUCCesor/below entry
+-
+-	// Move the selected/active entry below the SUCCesor/below entry
 -	IExec->Remove(n);
 -	if( IExec->GetSucc(succ) ) IExec->Insert(l, n, succ);
 -	else IExec->AddTail(l, n); // SUCC is last entry
-+	AMIGA_CALL(IExec, Remove)(n);
-+	if( nextNode(succ) ) AMIGA_CALL(IExec, Insert)(l, n, succ);
-+	else AMIGA_CALL(IExec, AddTail)(l, n); // SUCC is last entry
++    struct Node *row = selectedRow(id);
++    struct Node *next = row ? nextNode(row) : NULL;
  
 -	switch(objID)
 -	{
@@ -4159,11 +4223,18 @@ index 107a936..10518c2 100644
 -		case OBJ_LBROWSER_MAIL: updateMailerNode(); break;
 -		case OBJ_LBROWSER_FTP : updateFTPNode(); break;
 -	}
++    if (next)
++    {
++        LONG position = (LONG)iget(OBJ(id), LISTBROWSER_Selected);
  
- 	gadset(GAD(objID), window, LISTBROWSER_Labels,l, LISTBROWSER_AutoFit,TRUE,
- 	                           LISTBROWSER_Selected,pos+1);
+-	gadset(GAD(objID), window, LISTBROWSER_Labels,l, LISTBROWSER_AutoFit,TRUE,
+-	                           LISTBROWSER_Selected,pos+1);
++        moveRow(rows, id, row, next, position + 1);
++    }
+ }
+-
 diff --git a/raPrefs/handlers.h b/raPrefs/handlers.h
-index b3e8096..6bb64f5 100644
+index b3e8096accd3c2b212f67c4405ac58a57530f443..6bb64f5cfd11831d961902415d5103ee0c7164f3 100644
 --- a/raPrefs/handlers.h
 +++ b/raPrefs/handlers.h
 @@ -26,12 +26,13 @@
@@ -4195,7 +4266,7 @@ index b3e8096..6bb64f5 100644
  
  #endif //HANDLERS_H
 diff --git a/raPrefs/locale.c b/raPrefs/locale.c
-index 332c452..929cce6 100755
+index 332c452c0d815bd3822d9408fefa8be8ee660ced..929cce602f1adddb8bb1b360292a95adb6e7ef20 100755
 --- a/raPrefs/locale.c
 +++ b/raPrefs/locale.c
 @@ -18,10 +18,15 @@
@@ -4373,7 +4444,7 @@ index 332c452..929cce6 100755
      return res;
  }
 diff --git a/raPrefs/mailers.c b/raPrefs/mailers.c
-index b25efdf..82e1937 100644
+index b25efdfa2c568a09f5d08b876d4befbf849c76a4..82e193791e25d1eec0a823cd4cd25b7fc0d5aae3 100644
 --- a/raPrefs/mailers.c
 +++ b/raPrefs/mailers.c
 @@ -18,6 +18,8 @@
@@ -4700,7 +4771,7 @@ index b25efdf..82e1937 100644
                                                    LBNCA_Text, pMailer->umn_Name,
                                                LBNA_Column, 2,
 diff --git a/raPrefs/mailers.h b/raPrefs/mailers.h
-index be7199a..de4386a 100644
+index be7199aaf03cd8191eb72f698352dc1e35e102b5..de4386a69e784c4027e8dedb0a8dab2b57410e6b 100644
 --- a/raPrefs/mailers.h
 +++ b/raPrefs/mailers.h
 @@ -29,9 +29,10 @@ struct URL_MailerNode;
@@ -4716,7 +4787,7 @@ index be7199a..de4386a 100644
  
  
 diff --git a/raPrefs/my_reaction_macros.h b/raPrefs/my_reaction_macros.h
-index ac0c327..b635695 100644
+index ac0c3276ff17274d697f66744a0e7d4de4cfd8af..b63569532b494aac6546f553547f503f85214e14 100644
 --- a/raPrefs/my_reaction_macros.h
 +++ b/raPrefs/my_reaction_macros.h
 @@ -1,66 +1,89 @@
@@ -4835,7 +4906,7 @@ index ac0c327..b635695 100644
 +//#define RA_Iconify(wobj)           AMIGA_CALL(IIntuition, IDoMethod)(wobj, WM_ICONIFY, NULL)
 diff --git a/raPrefs/platform.h b/raPrefs/platform.h
 new file mode 100644
-index 0000000..6ba36d4
+index 0000000000000000000000000000000000000000..6ba36d4baa95e4a924951ae7bbb5f7529aefb1aa
 --- /dev/null
 +++ b/raPrefs/platform.h
 @@ -0,0 +1,35 @@
@@ -4875,7 +4946,7 @@ index 0000000..6ba36d4
 +
 +#endif
 diff --git a/raPrefs/utility.c b/raPrefs/utility.c
-index bc9b273..4ea543d 100644
+index bc9b27379c3540f67d1f99c287da2d0a18fe2d72..4ea543d82520f3337b751969ec7c009d53ca3485 100644
 --- a/raPrefs/utility.c
 +++ b/raPrefs/utility.c
 @@ -18,71 +18,130 @@
@@ -5075,7 +5146,7 @@ index bc9b273..4ea543d 100644
  
  	return def;
 diff --git a/raPrefs/utility.h b/raPrefs/utility.h
-index 7ff7349..7ea64c8 100644
+index 7ff7349a1f5dc730283266571c732f8857d183b9..7ea64c83f957f23048fdac34929f813f17d5db21 100644
 --- a/raPrefs/utility.h
 +++ b/raPrefs/utility.h
 @@ -22,17 +22,40 @@
