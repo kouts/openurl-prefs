@@ -64,7 +64,7 @@ index e4c7f68ee17ccab74eb70b37eae9f2e795c47cfb..60c68f64cd6b174e4e9afbb2edcfbe91
  	@$(CC) $(LDFLAGS) -o $@.debug $(addprefix $(OBJDIR)/,$(OBJS)) $(LDLIBS) -Wl,--cref,-M,-Map=$@.map
  	@echo "  LD $@"
 diff --git a/raPrefs/OpenURL.c b/raPrefs/OpenURL.c
-index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b21ee2762 100755
+index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606ce3478730 100755
 --- a/raPrefs/OpenURL.c
 +++ b/raPrefs/OpenURL.c
 @@ -18,10 +18,14 @@
@@ -414,7 +414,13 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
      }
  
  /*
-@@ -359,23 +411,24 @@ Object *make_window(void)
+@@ -355,27 +407,31 @@ Object *make_window(void)
+ */
+ 
+     page1 = VLayoutObject,
++        LAYOUT_LeftSpacing,  1,
++        LAYOUT_RightSpacing, 1,
+         LAYOUT_AddChild,    HLayoutObject,
  
  //            LAYOUT_AddChild,    VLayoutObject,
  //                LAYOUT_SpaceOuter,  TRUE,
@@ -439,11 +445,12 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
                  LAYOUT_SpaceOuter,  TRUE,
 -                SPACE,
 +                LAYOUT_TopSpacing, 0,
++                LAYOUT_RightSpacing, 0,
 +                LAYOUT_InnerSpacing, 3,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Add),OBJ_ADD_BROW,getString(MSG_AppList_Add_Help)),
                  CHILD_WeightedHeight,   0,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Edit),OBJ_EDIT_BROW,getString(MSG_AppList_Edit_Help)),
-@@ -383,26 +436,20 @@ Object *make_window(void)
+@@ -383,26 +439,20 @@ Object *make_window(void)
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Clone),OBJ_CLONE_BROW,getString(MSG_AppList_Clone_Help)),
                  CHILD_WeightedHeight,   0,
  
@@ -483,7 +490,13 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
                  SPACE,
              End,   // VLayout
              CHILD_WeightedWidth,   0,
-@@ -416,23 +463,24 @@ Object *make_window(void)
+@@ -412,27 +462,31 @@ Object *make_window(void)
+ 
+ 
+     page2 = VLayoutObject,
++        LAYOUT_LeftSpacing,  1,
++        LAYOUT_RightSpacing, 1,
+         LAYOUT_AddChild,    HLayoutObject,
  
  //            LAYOUT_AddChild,    VLayoutObject,
  //                LAYOUT_SpaceOuter,  TRUE,
@@ -508,11 +521,12 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
                  LAYOUT_SpaceOuter,  TRUE,
 -                SPACE,
 +                LAYOUT_TopSpacing, 0,
++                LAYOUT_RightSpacing, 0,
 +                LAYOUT_InnerSpacing, 3,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Add),OBJ_ADD_MAIL,getString(MSG_AppList_Add_Help)),
                  CHILD_WeightedHeight,   0,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Edit),OBJ_EDIT_MAIL,getString(MSG_AppList_Edit_Help)),
-@@ -440,26 +488,20 @@ Object *make_window(void)
+@@ -440,26 +494,20 @@ Object *make_window(void)
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Clone),OBJ_CLONE_MAIL,getString(MSG_AppList_Clone_Help)),
                  CHILD_WeightedHeight,   0,
  
@@ -552,7 +566,13 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
                  SPACE,
              End,   // VLayout
              CHILD_WeightedWidth,   0,
-@@ -473,22 +515,23 @@ Object *make_window(void)
+@@ -469,26 +517,30 @@ Object *make_window(void)
+ 
+ 
+     page3 = VLayoutObject,
++        LAYOUT_LeftSpacing,  1,
++        LAYOUT_RightSpacing, 1,
+         LAYOUT_AddChild,    HLayoutObject,
  
  //            LAYOUT_AddChild,    VLayoutObject,
  //                LAYOUT_SpaceOuter,  TRUE,
@@ -576,11 +596,12 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
                  LAYOUT_SpaceOuter,  TRUE,
 -                SPACE,
 +                LAYOUT_TopSpacing, 0,
++                LAYOUT_RightSpacing, 0,
 +                LAYOUT_InnerSpacing, 3,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Add),OBJ_ADD_FTP,getString(MSG_AppList_Add_Help)),
                  CHILD_WeightedHeight,   0,
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Edit),OBJ_EDIT_FTP,getString(MSG_AppList_Edit_Help)),
-@@ -496,26 +539,20 @@ Object *make_window(void)
+@@ -496,26 +548,20 @@ Object *make_window(void)
                  LAYOUT_AddChild, ButtonH(getString(MSG_AppList_Clone),OBJ_CLONE_FTP,getString(MSG_AppList_Clone_Help)),
                  CHILD_WeightedHeight,   0,
  
@@ -620,7 +641,16 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
                  SPACE,
              End,   // VLayout
              CHILD_WeightedWidth,   0,
-@@ -535,7 +572,7 @@ Object *make_window(void)
+@@ -525,6 +571,8 @@ Object *make_window(void)
+ 
+ 
+     page4 = VLayoutObject,
++        LAYOUT_LeftSpacing,  1,
++        LAYOUT_RightSpacing, 1,
+ 
+         LAYOUT_AddChild,  VLayoutObject,
+             LAYOUT_BevelStyle,  BVS_GROUP,
+@@ -535,7 +583,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_Show),
@@ -629,7 +659,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_BRING) = CheckBoxObject,
-@@ -543,7 +580,7 @@ Object *make_window(void)
+@@ -543,7 +591,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_Bring),
@@ -638,7 +668,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_OPEN) = CheckBoxObject,
-@@ -551,7 +588,7 @@ Object *make_window(void)
+@@ -551,7 +599,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         FALSE,
                  GA_Text,             getString(MSG_Misc_Open),
@@ -647,7 +677,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_LAUNCH) = CheckBoxObject,
-@@ -559,7 +596,7 @@ Object *make_window(void)
+@@ -559,7 +607,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_Launch),
@@ -656,7 +686,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
              End,  // CheckBox
          End,  // VLayout
  
-@@ -572,7 +609,7 @@ Object *make_window(void)
+@@ -572,7 +620,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_Prepend),
@@ -665,7 +695,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_SEND_MAILTO) = CheckBoxObject,
-@@ -580,7 +617,7 @@ Object *make_window(void)
+@@ -580,7 +628,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         TRUE,
                  GA_Text,             getString(MSG_Misc_UseMailer),
@@ -674,7 +704,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
              End,  // CheckBox
  
              LAYOUT_AddChild, OBJ(OBJ_SEND_FTP) = CheckBoxObject,
-@@ -588,7 +625,7 @@ Object *make_window(void)
+@@ -588,7 +636,7 @@ Object *make_window(void)
                  GA_RelVerify,        TRUE,
                  GA_Selected,         FALSE,
                  GA_Text,             getString(MSG_Misc_UseFTP),
@@ -683,7 +713,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
              End,  // CheckBox
  
          End,  // VLayout
-@@ -596,7 +633,11 @@ Object *make_window(void)
+@@ -596,7 +644,11 @@ Object *make_window(void)
  
  
      OBJ(OBJ_CLICKTAB) = ClickTabObject,
@@ -695,7 +725,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
          GA_ID,        OBJ_CLICKTAB,
          GA_RelVerify, TRUE,
          CLICKTAB_Current,   0,  // page to open with
-@@ -609,7 +650,7 @@ Object *make_window(void)
+@@ -609,7 +661,7 @@ Object *make_window(void)
      ClickTabEnd;
  
      return WindowObject,
@@ -704,7 +734,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
          WA_Title,              getString(MSG_Win_WinTitle),
          WA_DragBar,            TRUE,
          WA_CloseGadget,        TRUE,
-@@ -617,18 +658,20 @@ Object *make_window(void)
+@@ -617,18 +669,20 @@ Object *make_window(void)
          WA_DepthGadget,        TRUE,
          WA_Activate,           TRUE,
          WINDOW_IconifyGadget,  TRUE,
@@ -729,7 +759,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
  
              LAYOUT_AddChild,       OBJ(OBJ_CLICKTAB),
  
-@@ -638,24 +681,31 @@ Object *make_window(void)
+@@ -638,24 +692,31 @@ Object *make_window(void)
              CHILD_WeightedHeight,   0,
  
              LAYOUT_AddChild,        HLayoutObject,
@@ -766,7 +796,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
                  End,   // HLayout
                  CHILD_WeightedHeight,   0,
  
-@@ -673,89 +723,55 @@ Object *make_window(void)
+@@ -673,89 +734,55 @@ Object *make_window(void)
  }
  
  
@@ -884,7 +914,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
  	initStrings();
  
  	localizeStrings(PageLabels);
-@@ -763,7 +779,7 @@ int main(void)
+@@ -763,7 +790,7 @@ int main(void)
  	mimgsize = 24;
  	showhints = FALSE;
  	/* tooltypes - START */
@@ -893,7 +923,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
  	{
  		mimgsize = CFGInteger(icon, "MENUIMAGESIZE", 24);
  		if(mimgsize < 1) mimgsize = 24;
-@@ -772,21 +788,46 @@ int main(void)
+@@ -772,21 +799,46 @@ int main(void)
  	}
  	/* tooltypes - END */
  
@@ -945,7 +975,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
  			MSG_Mailer_PopAddress,
  			MSG_Mailer_Popsubject,
  			MSG_Mailer_PopBodyText,
-@@ -796,67 +837,64 @@ int main(void)
+@@ -796,67 +848,64 @@ int main(void)
  		};
  
  #ifdef MENUCLASS
@@ -1060,7 +1090,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
  
  				if(siggot & SIGBREAKF_CTRL_C)
  				{
-@@ -867,71 +905,96 @@ int main(void)
+@@ -867,71 +916,96 @@ int main(void)
  				if (siggot & sigmask)
  				{
  					done = HandleInput_Main_Win();
@@ -1190,7 +1220,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
  			//find out which button was clicked, to replace OBJ_STRING with the correct String gad
  			//gadset(GAD(), w, NULL, GA_Text,hidden_strings[active], TAG_END);
  		}
-@@ -940,6 +1003,23 @@ IDOS->Printf("chooser picked = 0x%08lx '%s' (0x%08lx)\n",nod_sel,label,id_sel);
+@@ -940,6 +1014,23 @@ IDOS->Printf("chooser picked = 0x%08lx '%s' (0x%08lx)\n",nod_sel,label,id_sel);
  	return 0;
  }*/
  
@@ -1214,7 +1244,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
  ULONG loadPrefs(ULONG mode)
  {
      struct URL_Prefs       *p;
-@@ -955,36 +1035,45 @@ ULONG loadPrefs(ULONG mode)
+@@ -955,36 +1046,45 @@ ULONG loadPrefs(ULONG mode)
          default: return FALSE;
      }
  
@@ -1275,7 +1305,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
  
      /* Miscellaneous */
      gadset( GAD(OBJ_PREPEND),     window, GA_Selected, isFlagSet(p->up_Flags,UPF_PREPENDHTTP) );
-@@ -997,78 +1086,55 @@ ULONG loadPrefs(ULONG mode)
+@@ -997,78 +1097,55 @@ ULONG loadPrefs(ULONG mode)
      gadset(GAD(OBJ_LAUNCH),    window, GA_Selected, p->up_DefLaunch);
  
      /* free the preferences */
@@ -1374,7 +1404,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..2de0dfa859530cb74436be4719525e9b
  
  		return FALSE;
  	}
-@@ -1084,102 +1150,124 @@ BOOL open_libs(void)
+@@ -1084,102 +1161,124 @@ BOOL open_libs(void)
  	res &= myOpenLibrary("intuition.library",50L, "main",1, &IntuitionBase, (struct Interface **)&IIntuition);
  	res &= myOpenLibrary("utility.library",50L, "main",1, &UtilityBase, (struct Interface **)&IUtility);
  	res &= myOpenLibrary("icon.library",50L, "main",1, &IconBase, (struct Interface **)&IIcon);
