@@ -64,7 +64,7 @@ index e4c7f68ee17ccab74eb70b37eae9f2e795c47cfb..60c68f64cd6b174e4e9afbb2edcfbe91
  	@$(CC) $(LDFLAGS) -o $@.debug $(addprefix $(OBJDIR)/,$(OBJS)) $(LDLIBS) -Wl,--cref,-M,-Map=$@.map
  	@echo "  LD $@"
 diff --git a/raPrefs/OpenURL.c b/raPrefs/OpenURL.c
-index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606ce3478730 100755
+index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f94df4481 100755
 --- a/raPrefs/OpenURL.c
 +++ b/raPrefs/OpenURL.c
 @@ -18,10 +18,14 @@
@@ -734,7 +734,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
          WA_Title,              getString(MSG_Win_WinTitle),
          WA_DragBar,            TRUE,
          WA_CloseGadget,        TRUE,
-@@ -617,18 +669,20 @@ Object *make_window(void)
+@@ -617,18 +669,22 @@ Object *make_window(void)
          WA_DepthGadget,        TRUE,
          WA_Activate,           TRUE,
          WINDOW_IconifyGadget,  TRUE,
@@ -756,10 +756,12 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
  #endif
          WINDOW_Layout,         VLayoutObject,
 +            LAYOUT_TopSpacing,    4,
++            LAYOUT_LeftSpacing,   4,
++            LAYOUT_RightSpacing,  4,
  
              LAYOUT_AddChild,       OBJ(OBJ_CLICKTAB),
  
-@@ -638,24 +692,31 @@ Object *make_window(void)
+@@ -638,24 +694,31 @@ Object *make_window(void)
              CHILD_WeightedHeight,   0,
  
              LAYOUT_AddChild,        HLayoutObject,
@@ -796,7 +798,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
                  End,   // HLayout
                  CHILD_WeightedHeight,   0,
  
-@@ -673,89 +734,55 @@ Object *make_window(void)
+@@ -673,89 +736,55 @@ Object *make_window(void)
  }
  
  
@@ -914,7 +916,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
  	initStrings();
  
  	localizeStrings(PageLabels);
-@@ -763,7 +790,7 @@ int main(void)
+@@ -763,7 +792,7 @@ int main(void)
  	mimgsize = 24;
  	showhints = FALSE;
  	/* tooltypes - START */
@@ -923,7 +925,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
  	{
  		mimgsize = CFGInteger(icon, "MENUIMAGESIZE", 24);
  		if(mimgsize < 1) mimgsize = 24;
-@@ -772,21 +799,46 @@ int main(void)
+@@ -772,21 +801,46 @@ int main(void)
  	}
  	/* tooltypes - END */
  
@@ -975,7 +977,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
  			MSG_Mailer_PopAddress,
  			MSG_Mailer_Popsubject,
  			MSG_Mailer_PopBodyText,
-@@ -796,67 +848,64 @@ int main(void)
+@@ -796,67 +850,64 @@ int main(void)
  		};
  
  #ifdef MENUCLASS
@@ -1090,7 +1092,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
  
  				if(siggot & SIGBREAKF_CTRL_C)
  				{
-@@ -867,71 +916,96 @@ int main(void)
+@@ -867,71 +918,96 @@ int main(void)
  				if (siggot & sigmask)
  				{
  					done = HandleInput_Main_Win();
@@ -1220,7 +1222,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
  			//find out which button was clicked, to replace OBJ_STRING with the correct String gad
  			//gadset(GAD(), w, NULL, GA_Text,hidden_strings[active], TAG_END);
  		}
-@@ -940,6 +1014,23 @@ IDOS->Printf("chooser picked = 0x%08lx '%s' (0x%08lx)\n",nod_sel,label,id_sel);
+@@ -940,6 +1016,23 @@ IDOS->Printf("chooser picked = 0x%08lx '%s' (0x%08lx)\n",nod_sel,label,id_sel);
  	return 0;
  }*/
  
@@ -1244,7 +1246,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
  ULONG loadPrefs(ULONG mode)
  {
      struct URL_Prefs       *p;
-@@ -955,36 +1046,45 @@ ULONG loadPrefs(ULONG mode)
+@@ -955,36 +1048,45 @@ ULONG loadPrefs(ULONG mode)
          default: return FALSE;
      }
  
@@ -1305,7 +1307,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
  
      /* Miscellaneous */
      gadset( GAD(OBJ_PREPEND),     window, GA_Selected, isFlagSet(p->up_Flags,UPF_PREPENDHTTP) );
-@@ -997,78 +1097,55 @@ ULONG loadPrefs(ULONG mode)
+@@ -997,78 +1099,55 @@ ULONG loadPrefs(ULONG mode)
      gadset(GAD(OBJ_LAUNCH),    window, GA_Selected, p->up_DefLaunch);
  
      /* free the preferences */
@@ -1404,7 +1406,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..5851f34dafc6e70db391749934ac606c
  
  		return FALSE;
  	}
-@@ -1084,102 +1161,124 @@ BOOL open_libs(void)
+@@ -1084,102 +1163,124 @@ BOOL open_libs(void)
  	res &= myOpenLibrary("intuition.library",50L, "main",1, &IntuitionBase, (struct Interface **)&IIntuition);
  	res &= myOpenLibrary("utility.library",50L, "main",1, &UtilityBase, (struct Interface **)&IUtility);
  	res &= myOpenLibrary("icon.library",50L, "main",1, &IconBase, (struct Interface **)&IIcon);
