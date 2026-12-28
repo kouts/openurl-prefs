@@ -64,7 +64,7 @@ index e4c7f68ee17ccab74eb70b37eae9f2e795c47cfb..60c68f64cd6b174e4e9afbb2edcfbe91
  	@$(CC) $(LDFLAGS) -o $@.debug $(addprefix $(OBJDIR)/,$(OBJS)) $(LDLIBS) -Wl,--cref,-M,-Map=$@.map
  	@echo "  LD $@"
 diff --git a/raPrefs/OpenURL.c b/raPrefs/OpenURL.c
-index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f94df4481 100755
+index d8d7def6e192abbc6859047342637681775fb3bc..7efafb8ba96a91b7f790f538fa3dcfb099962732 100755
 --- a/raPrefs/OpenURL.c
 +++ b/raPrefs/OpenURL.c
 @@ -18,10 +18,14 @@
@@ -756,54 +756,68 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
  #endif
          WINDOW_Layout,         VLayoutObject,
 +            LAYOUT_TopSpacing,    4,
-+            LAYOUT_LeftSpacing,   4,
-+            LAYOUT_RightSpacing,  4,
++            LAYOUT_LeftSpacing,   2,
++            LAYOUT_RightSpacing,  2,
  
              LAYOUT_AddChild,       OBJ(OBJ_CLICKTAB),
  
-@@ -638,24 +694,31 @@ Object *make_window(void)
+@@ -638,32 +694,26 @@ Object *make_window(void)
              CHILD_WeightedHeight,   0,
  
              LAYOUT_AddChild,        HLayoutObject,
+-                LAYOUT_AddChild,    SpaceObject,
+-                    SPACE_MinWidth,    2,
+-                End,  // Space
+-                CHILD_WeightedWidth,   0,
+-
+-                LAYOUT_AddChild,        HLayoutObject,
+-                    LAYOUT_EvenSize,    TRUE,
+-                    LAYOUT_AddChild, ButtonH(getString(MSG_Win_Save),OBJ_SAVE,getString(MSG_Win_Save_Help)),
+-                    CHILD_WeightedWidth,   0,
+-
+-                    LAYOUT_AddChild, ButtonH(getString(MSG_Win_Use),OBJ_USE,getString(MSG_Win_Use_Help)),
+-                    CHILD_WeightedWidth,   0,
+-
+-                    LAYOUT_AddChild, ButtonH(getString(MSG_Win_Apply),OBJ_APPLY,getString(MSG_Win_Apply_Help)),
+-                    CHILD_WeightedWidth,   0,
++                LAYOUT_SpaceOuter,    FALSE,
 +                LAYOUT_TopSpacing,    3,
 +                LAYOUT_BottomSpacing, 3,
-                 LAYOUT_AddChild,    SpaceObject,
-                     SPACE_MinWidth,    2,
-                 End,  // Space
-                 CHILD_WeightedWidth,   0,
++                LAYOUT_AddChild, ButtonH(getString(MSG_Win_Save),OBJ_SAVE,getString(MSG_Win_Save_Help)),
++                CHILD_WeightedWidth,   4,
++                SPACE,
++                CHILD_WeightedWidth,   1,
  
-                 LAYOUT_AddChild,        HLayoutObject,
--                    LAYOUT_EvenSize,    TRUE,
-                     LAYOUT_AddChild, ButtonH(getString(MSG_Win_Save),OBJ_SAVE,getString(MSG_Win_Save_Help)),
+-                    LAYOUT_AddChild, ButtonH(getString(MSG_Win_Cancel),OBJ_CANCEL,getString(MSG_Win_Cancel_Help)),
 -                    CHILD_WeightedWidth,   0,
-+                    CHILD_WeightedWidth,   4,
-+                    SPACE,
-+                    CHILD_WeightedWidth,   1,
+-                End,   // HLayout
+-                CHILD_WeightedHeight,   0,
++                LAYOUT_AddChild, ButtonH(getString(MSG_Win_Use),OBJ_USE,getString(MSG_Win_Use_Help)),
++                CHILD_WeightedWidth,   4,
++                SPACE,
++                CHILD_WeightedWidth,   1,
  
-                     LAYOUT_AddChild, ButtonH(getString(MSG_Win_Use),OBJ_USE,getString(MSG_Win_Use_Help)),
--                    CHILD_WeightedWidth,   0,
-+                    CHILD_WeightedWidth,   4,
-+                    SPACE,
-+                    CHILD_WeightedWidth,   1,
+-                LAYOUT_AddChild,    SpaceObject,
+-                    SPACE_MinWidth,    2,
+-                End,  // Space
+-                CHILD_WeightedWidth,   0,
++                LAYOUT_AddChild, ButtonH(getString(MSG_Win_Apply),OBJ_APPLY,getString(MSG_Win_Apply_Help)),
++                CHILD_WeightedWidth,   4,
++                SPACE,
++                CHILD_WeightedWidth,   1,
  
-                     LAYOUT_AddChild, ButtonH(getString(MSG_Win_Apply),OBJ_APPLY,getString(MSG_Win_Apply_Help)),
--                    CHILD_WeightedWidth,   0,
-+                    CHILD_WeightedWidth,   4,
-+                    SPACE,
-+                    CHILD_WeightedWidth,   1,
- 
-                     LAYOUT_AddChild, ButtonH(getString(MSG_Win_Cancel),OBJ_CANCEL,getString(MSG_Win_Cancel_Help)),
--                    CHILD_WeightedWidth,   0,
-+                    CHILD_WeightedWidth,   4,
-                 End,   // HLayout
-                 CHILD_WeightedHeight,   0,
- 
-@@ -673,89 +736,55 @@ Object *make_window(void)
++                LAYOUT_AddChild, ButtonH(getString(MSG_Win_Cancel),OBJ_CANCEL,getString(MSG_Win_Cancel_Help)),
++                CHILD_WeightedWidth,   4,
+             End,   // HLayout
+             CHILD_MinWidth, 350,  // sets a more attractive size for the whole Layout
+             CHILD_WeightedHeight,   0,
+@@ -673,89 +723,55 @@ Object *make_window(void)
  }
  
  
 -void createChooserList(struct List *popup_list, CONST_STRPTR popup_s, uint32 *popup_n)
--{
++BOOL createChooserList(struct List *list, const char *placeholders, const ULONG *labels)
+ {
 -	uint16 i;
 -	char temp_buf[64];
 -	struct Node *n;
@@ -837,8 +851,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
 -
 -
 -void createChooserARexxPorts(struct List *list)
-+BOOL createChooserList(struct List *list, const char *placeholders, const ULONG *labels)
- {
+-{
 -	struct Node *n, *nd;
 -	struct Hook *prhook = NULL;
 -	//int32 count = 0;
@@ -916,7 +929,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
  	initStrings();
  
  	localizeStrings(PageLabels);
-@@ -763,7 +792,7 @@ int main(void)
+@@ -763,7 +779,7 @@ int main(void)
  	mimgsize = 24;
  	showhints = FALSE;
  	/* tooltypes - START */
@@ -925,7 +938,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
  	{
  		mimgsize = CFGInteger(icon, "MENUIMAGESIZE", 24);
  		if(mimgsize < 1) mimgsize = 24;
-@@ -772,21 +801,46 @@ int main(void)
+@@ -772,21 +788,46 @@ int main(void)
  	}
  	/* tooltypes - END */
  
@@ -977,7 +990,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
  			MSG_Mailer_PopAddress,
  			MSG_Mailer_Popsubject,
  			MSG_Mailer_PopBodyText,
-@@ -796,67 +850,64 @@ int main(void)
+@@ -796,67 +837,64 @@ int main(void)
  		};
  
  #ifdef MENUCLASS
@@ -1092,7 +1105,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
  
  				if(siggot & SIGBREAKF_CTRL_C)
  				{
-@@ -867,71 +918,96 @@ int main(void)
+@@ -867,71 +905,96 @@ int main(void)
  				if (siggot & sigmask)
  				{
  					done = HandleInput_Main_Win();
@@ -1222,7 +1235,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
  			//find out which button was clicked, to replace OBJ_STRING with the correct String gad
  			//gadset(GAD(), w, NULL, GA_Text,hidden_strings[active], TAG_END);
  		}
-@@ -940,6 +1016,23 @@ IDOS->Printf("chooser picked = 0x%08lx '%s' (0x%08lx)\n",nod_sel,label,id_sel);
+@@ -940,6 +1003,23 @@ IDOS->Printf("chooser picked = 0x%08lx '%s' (0x%08lx)\n",nod_sel,label,id_sel);
  	return 0;
  }*/
  
@@ -1246,7 +1259,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
  ULONG loadPrefs(ULONG mode)
  {
      struct URL_Prefs       *p;
-@@ -955,36 +1048,45 @@ ULONG loadPrefs(ULONG mode)
+@@ -955,36 +1035,45 @@ ULONG loadPrefs(ULONG mode)
          default: return FALSE;
      }
  
@@ -1307,7 +1320,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
  
      /* Miscellaneous */
      gadset( GAD(OBJ_PREPEND),     window, GA_Selected, isFlagSet(p->up_Flags,UPF_PREPENDHTTP) );
-@@ -997,78 +1099,55 @@ ULONG loadPrefs(ULONG mode)
+@@ -997,78 +1086,55 @@ ULONG loadPrefs(ULONG mode)
      gadset(GAD(OBJ_LAUNCH),    window, GA_Selected, p->up_DefLaunch);
  
      /* free the preferences */
@@ -1346,16 +1359,6 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
 -        CLEAR_FLAG(up.up_Flags, UPF_PREPENDHTTP);
 -
 -    if(iget(OBJ(OBJ_SEND_MAILTO), GA_Selected))
--        SET_FLAG(up.up_Flags, UPF_DOMAILTO);
--    else
--        CLEAR_FLAG(up.up_Flags, UPF_DOMAILTO);
--
--    if(iget(OBJ(OBJ_SEND_FTP), GA_Selected))
--        SET_FLAG(up.up_Flags, UPF_DOFTP);
--    else
--        CLEAR_FLAG(up.up_Flags, UPF_DOFTP);
--
--    if(iget(OBJ(OBJ_SEND_MAILTO), GA_Selected))
 +    if (iget(OBJ(OBJ_SEND_MAILTO), GA_Selected))
          SET_FLAG(up.up_Flags, UPF_DOMAILTO);
 -    else
@@ -1364,6 +1367,16 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
 -    if(iget(OBJ(OBJ_SEND_FTP), GA_Selected))
 +    if (iget(OBJ(OBJ_SEND_FTP), GA_Selected))
          SET_FLAG(up.up_Flags, UPF_DOFTP);
+-    else
+-        CLEAR_FLAG(up.up_Flags, UPF_DOFTP);
+-
+-    if(iget(OBJ(OBJ_SEND_MAILTO), GA_Selected))
+-        SET_FLAG(up.up_Flags, UPF_DOMAILTO);
+-    else
+-        CLEAR_FLAG(up.up_Flags, UPF_DOMAILTO);
+-
+-    if(iget(OBJ(OBJ_SEND_FTP), GA_Selected))
+-        SET_FLAG(up.up_Flags, UPF_DOFTP);
 -    else
 -        CLEAR_FLAG(up.up_Flags, UPF_DOFTP);
  
@@ -1406,7 +1419,7 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
  
  		return FALSE;
  	}
-@@ -1084,102 +1163,124 @@ BOOL open_libs(void)
+@@ -1084,102 +1150,124 @@ BOOL open_libs(void)
  	res &= myOpenLibrary("intuition.library",50L, "main",1, &IntuitionBase, (struct Interface **)&IIntuition);
  	res &= myOpenLibrary("utility.library",50L, "main",1, &UtilityBase, (struct Interface **)&IUtility);
  	res &= myOpenLibrary("icon.library",50L, "main",1, &IconBase, (struct Interface **)&IIcon);
@@ -1526,7 +1539,9 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
 -void sort_list(struct List *list, struct Hook *cmphook)
 +#else
 +static struct
-+{
+ {
+-	struct Node *curr, *next;
+-	int32 j, i = 0, n = 0;
 +    const char *name;
 +    struct Library **base;
 +} const reactionClasses[] = {
@@ -1541,19 +1556,11 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
 +    { "gadgets/checkbox.gadget", &CheckBoxBase },
 +    { "gadgets/listbrowser.gadget", &ListBrowserBase }
 +};
-+
-+BOOL open_libs(void)
- {
--	struct Node *curr, *next;
--	int32 j, i = 0, n = 0;
-+    unsigned int i;
  
 -	for( curr=IExec->GetHead(list); curr; curr=IExec->GetSucc(curr) ) ++n;
-+    IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 47);
-+    UtilityBase = OpenLibrary("utility.library", 47);
-+    IconBase = OpenLibrary("icon.library", 44);
-+    GadToolsBase = OpenLibrary("gadtools.library", 39);
-+    AslBase = OpenLibrary("asl.library", 39);
++BOOL open_libs(void)
++{
++    unsigned int i;
  
 -	for(; i<n; ++i)
 -	{
@@ -1561,12 +1568,24 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
 -		for(j=0; j<n-1-i; ++j)
 -		{
 -			next = IExec->GetSucc(curr);
-+    if (!IntuitionBase || !UtilityBase || !IconBase || !GadToolsBase || !AslBase)
-+        return FALSE;
++    IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 47);
++    UtilityBase = OpenLibrary("utility.library", 47);
++    IconBase = OpenLibrary("icon.library", 44);
++    GadToolsBase = OpenLibrary("gadtools.library", 39);
++    AslBase = OpenLibrary("asl.library", 39);
  
 -			if( (int)IUtility->CallHookPkt(cmphook,curr,next) > 0 )
 -			{
 -				IExec->Remove(curr);
++    if (!IntuitionBase || !UtilityBase || !IconBase || !GadToolsBase || !AslBase)
++        return FALSE;
+ 
+-				IExec->Insert(list, curr, next);
+-			}
+-			else { curr = next; }
+-		}
+-	}
+-}
 +    for (i = 0; i < sizeof(reactionClasses) / sizeof(reactionClasses[0]); ++i)
 +    {
 +        *reactionClasses[i].base = OpenLibrary(reactionClasses[i].name, 47);
@@ -1577,15 +1596,9 @@ index d8d7def6e192abbc6859047342637681775fb3bc..edf7146d6f233031eb37a3de378d003f
 +        }
 +    }
  
--				IExec->Insert(list, curr, next);
--			}
--			else { curr = next; }
--		}
--	}
 +    return TRUE;
- }
++}
  
--
 -int CompareNameNodes(UNUSED struct Hook *hook, struct Node *node1, struct Node *node2)
 +void close_libs(void)
  {
