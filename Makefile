@@ -1,4 +1,3 @@
-UPSTREAM ?= ../openurl-reaction
 DOCKER ?= docker
 export DOCKER
 

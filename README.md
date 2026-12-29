@@ -6,8 +6,16 @@ or later. Install the original OpenURL package and start the editor as
 
 ## Build
 
-Use a local Git checkout of [libopenurl](https://github.com/jens-maus/libopenurl)
-that contains commit `21eefc6424b59013e6da8a7a09410e19bbafb9f9`.
+```sh
+make
+```
+
+By default, the build shallow-fetches commit
+`21eefc6424b59013e6da8a7a09410e19bbafb9f9` into a temporary Git repository
+from [libopenurl](https://github.com/jens-maus/libopenurl).
+
+For an offline build, pass a local checkout that already contains that commit
+and have the pinned Docker image available locally.
 
 ```sh
 make UPSTREAM=/path/to/libopenurl
@@ -16,8 +24,7 @@ make UPSTREAM=/path/to/libopenurl
 The build stages the upstream ReAction editor, headers and locale inputs in a
 temporary directory, applies this project's editor patch, and uses Docker
 with the image pinned in `config/gcc-image`. The output is `build/OpenURL`.
-The default upstream path is `../openurl-reaction`, the local port checkout.
-The split reproduces the editor at port revision
+The original split used port revision
 `b475c174f179d29119bddf8b85cf0744f52f95f4`. See [COPYING](COPYING) and the
 source notices preserved by the patch.
 
